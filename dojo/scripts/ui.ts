@@ -1,9 +1,10 @@
 /**
  * npm run ui  → browse problems and progress at http://localhost:4321
  * Reads the repo on every request, so refresh to see new problems/attempts.
+ * pnpm ui --build  → static snapshot in dist/ (index.html + data.json) for GitHub Pages.
  */
 import { createServer } from "node:http";
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, readLog, topicState, CLEAN_SOLVES_TO_LEVEL_UP } from "../lib/progress.ts";
 import { TOPICS } from "../lib/topics.ts";
@@ -33,9 +34,15 @@ function data() {
   return { topics, log, cleanToLevelUp: CLEAN_SOLVES_TO_LEVEL_UP };
 }
 
-createServer((req, res) => {
+if (process.argv.includes("--build")) {
+  const out = join(ROOT, "dist");
+  mkdirSync(out, { recursive: true });
+  copyFileSync(join(ROOT, "ui", "index.html"), join(out, "index.html"));
+  writeFileSync(join(out, "data.json"), JSON.stringify(data()));
+  console.log(`Static UI written to ${out}`);
+} else createServer((req, res) => {
   try {
-    if (req.url === "/api/data") {
+    if (req.url === "/data.json") {
       res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(data()));
     } else if (req.url === "/" || req.url === "/index.html") {
       res.writeHead(200, { "content-type": "text/html" }).end(readFileSync(join(ROOT, "ui", "index.html")));

@@ -109,7 +109,7 @@ const ago = (iso) => {
 let DATA;
 
 async function load() {
-  DATA = await (await fetch("/api/data")).json();
+  DATA = await (await fetch("data.json")).json();
   render();
 }
 

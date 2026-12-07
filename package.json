@@ -11,6 +11,7 @@
     "today": "tsx dojo/scripts/stats.ts",
     "stats": "tsx dojo/scripts/stats.ts --full",
     "ui": "tsx dojo/scripts/ui.ts",
+    "build": "tsx dojo/scripts/ui.ts --build",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
